@@ -11,7 +11,7 @@ iroha Board は PHP / CakePHP で作られたオープンソースの eラーニ
 - iroha Board のアプリ本体（CakePHP 5.4 のコード）
 - 依存パッケージ（`vendor/`、`composer.lock` に基づく）
 - 生成済みの `config/app_local.php`（ランダムな `SECURITY_SALT` を焼き込み済み）
-- PHP 8.4（Apache `php:8.4-apache` ベース）
+- PHP 8.4.28（Apache `php:8.4.28-apache` ベース）
 - PHP 拡張: `pdo_mysql` `mbstring` `gd` `intl` `opcache` `zip` `bcmath` `ldap`
 - Composer 2（保守用。通常は不要）
 - Apache 設定（`mod_rewrite` / `mod_headers` 有効、`DocumentRoot=/var/www/html/webroot`）

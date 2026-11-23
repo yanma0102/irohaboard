@@ -15,13 +15,13 @@ jobs:
 
     services:
       mariadb:
-        image: mariadb:11.4
+        image: mariadb:11.4.13
         ports:
           - 3306:3306
         env:
           MARIADB_ROOT_PASSWORD: rootpass
           MARIADB_DATABASE: irohaboard_test
-        # mariadb:11.4 は mysqladmin を持たないため、存在しないコマンドを
+        # mariadb:11.4.13 は mysqladmin を持たないため、存在しないコマンドを
         # ヘルスチェックにすると exit 127 で常に unhealthy になり、
         # 「Failed to initialize container mariadb」で全ジョブが停止する。
         # 同梱の healthcheck.sh（公式推奨）を使う。
@@ -44,8 +44,8 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          # PHPUnit 13 / phpunit.xml.dist (schema 13.3) と揃える。本番 Docker も php:8.4-apache。
-          php-version: "8.4"
+          # PHPUnit 13 / phpunit.xml.dist (schema 13.3) と揃える。本番 Docker も php:8.4.28-apache。
+          php-version: "8.4.28"
           extensions: pdo_mysql, mbstring, intl, gd, zip, bcmath
           coverage: xdebug
 

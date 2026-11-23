@@ -1,7 +1,6 @@
-# PHP 8.4.27 で php2shell (CVE-2026-109618/109619) を修正済み。
-# 公式タグが未公開の間は docker-library/php の Dockerfile から
-# 同じバージョンをローカルビルドしてから本イメージをビルドする。
-FROM php:8.4.27-apache
+# PHP 8.4.28 で 2026-11-19 のセキュリティリリース（Critical 7件を含む）を適用済み。
+# php2shell (CVE-2026-109618/109619) は 8.4.27 で修正済み。
+FROM php:8.4.28-apache
 
 # Composer 本体を同梱（コンテナ内で `composer install` を実行できるようにする）
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer

@@ -42,7 +42,7 @@ services:
     # Warning だらけのデバッグ出力になりフォームが描画されない。
 
   db:
-    image: mariadb:11.4
+    image: mariadb:11.4.13
     ports:
       - "13308:3306"
     environment:

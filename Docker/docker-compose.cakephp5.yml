@@ -43,7 +43,7 @@ services:
     # イメージの ENTRYPOINT（Docker/entrypoint.sh）が起動時に実行する。
 
   db:
-    image: mariadb:11.4
+    image: mariadb:11.4.13
     ports:
       - "13307:3306"
     environment:

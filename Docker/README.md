@@ -7,7 +7,7 @@ iroha Board を Docker で動かすための構成です。旧 CakePHP 2.10 時�
 
 | ファイル | 役割 |
 | --- | --- |
-| `Dockerfile.cakephp5` | php:8.4-apache ベースの Web イメージ（PHP 拡張・Apache 設定・php.ini・composer・アプリ本体＋vendor を同梱） |
+| `Dockerfile.cakephp5` | php:8.4.28-apache ベースの Web イメージ（PHP 拡張・Apache 設定・php.ini・composer・アプリ本体＋vendor を同梱） |
 | `entrypoint.sh` | 起動時に必要ディレクトリ作成・`uploads/.htaccess` 復元・所有権調整を行う |
 | `docker-compose.cakephp5.yml` | Web + MariaDB の標準構成（開発用。`../app` を bind マウント） |
 | `docker-compose.cakephp5-ldap.yml` | Web + MariaDB + OpenLDAP の構成（開発用。`../app` を bind マウント） |
@@ -31,6 +31,10 @@ irohaboard/
 ├── Docker/    # このディレクトリ
 └── Dev/       # 開発・検証用（テスト、ドキュメント、スクリプト）
 ```
+
+> MariaDB は 11.4.14 が Docker Hub に未公開のため、公開済み最新の
+> `mariadb:11.4.13` に固定しています。11.4.14 のイメージが公開されたら
+> compose / CI のタグを更新してください。
 
 ## 使い方（ソースからビルドする場合）
 
@@ -63,7 +67,7 @@ Web は `http://localhost:8083`、LDAP は `localhost:13389`（389）です。
 公開イメージ: `yanma0102/irohaboard:latest`
 （https://hub.docker.com/r/yanma0102/irohaboard）
 
-このイメージには **PHP 8.4 + Apache + 必要拡張 + アプリ本体（CakePHP コード）+
+このイメージには **PHP 8.4.28 + Apache + 必要拡張 + アプリ本体（CakePHP コード）+
 `vendor/` + composer** が含まれます。clone も `composer install` も不要で、
 `docker-compose.hub.yml` だけで起動できます。
 

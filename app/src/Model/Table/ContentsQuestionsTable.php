@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use App\Service\ImageStorageService;
 use ArrayObject;
 use Cake\Datasource\EntityInterface;
 use Cake\Event\EventInterface;
@@ -63,6 +64,15 @@ class ContentsQuestionsTable extends AppTable
      */
     public function beforeSave(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
     {
+        // リッチテキストの data URI 画像を保存前に通常のアップロード画像へ変換する。
+        $storage = ImageStorageService::create();
+        foreach (['body', 'explain'] as $field) {
+            $value = $entity->get($field);
+            if (is_string($value)) {
+                $entity->set($field, $storage->replaceEmbeddedDataUriImages($value));
+            }
+        }
+
         if ($entity->isDirty('category') && $entity->get('category') === '') {
             $entity->set('category', null);
         }

@@ -247,6 +247,43 @@ class ImageStorageServiceTest extends TestCase
     }
 
     // ----------------------------------------------------------------
+    // replaceEmbeddedDataUriImages
+    // ----------------------------------------------------------------
+
+    /**
+     * data URI 画像を保存し、配信 URL へ置き換える
+     */
+    public function testReplaceEmbeddedDataUriImagesStoresImage(): void
+    {
+        $this->loadRoutes();
+
+        $html = '<p>before</p><p><img src="data:image/png;base64,'
+            . self::PNG_BASE64 . '" alt="clipboard"></p>';
+
+        $result = (string)$this->service->replaceEmbeddedDataUriImages($html);
+
+        $this->assertStringNotContainsString('data:image', $result);
+        $this->assertStringContainsString('/contents/file-image/', $result);
+        $this->assertStringContainsString('alt="clipboard"', $result);
+
+        $this->assertSame(
+            1,
+            preg_match('~/(\d{14}[a-z]{4}\.png)~', $result, $matches),
+        );
+        $this->assertFileExists($this->uploadDir . DS . $matches[1]);
+    }
+
+    /**
+     * data URI を含まない本文は変更しない
+     */
+    public function testReplaceEmbeddedDataUriImagesKeepsPlainHtml(): void
+    {
+        $html = '<p><img src="https://example.com/a.png" alt="remote"></p>';
+
+        $this->assertSame($html, $this->service->replaceEmbeddedDataUriImages($html));
+    }
+
+    // ----------------------------------------------------------------
     // url
     // ----------------------------------------------------------------
 

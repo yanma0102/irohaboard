@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Test\TestCase\Model\Table;
 
 use App\Model\Table\ContentsTable;
+use Cake\Core\Configure;
 use Cake\TestSuite\TestCase;
 
 /**
@@ -162,6 +163,41 @@ class ContentsTableTest extends TestCase
             $this->assertArrayHasKey('timelimit', $errors);
         } else {
             $this->assertSame(102, $result->timelimit, 'validation で範囲外が規制されない場合はそのまま保存');
+        }
+    }
+
+    /**
+     * クリップボード由来の data URI 画像を保存時にアップロード画像へ変換する
+     */
+    public function testSaveConvertsEmbeddedDataUriImage(): void
+    {
+        Configure::load('ib_config');
+        $this->loadRoutes();
+
+        $pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+        $adminId = $this->saveUser('admin7');
+        $courseId = $this->saveCourse('コース8', $adminId);
+        $body = '<p>before</p><p><img src="data:image/png;base64,' . $pngBase64 . '" alt="clip"></p>';
+
+        $contentId = $this->saveContent($courseId, $adminId, ['body' => $body]);
+        $saved = $this->Contents->get($contentId);
+        $savedBody = (string)$saved->get('body');
+
+        $this->assertStringNotContainsString('data:image', $savedBody);
+        $this->assertSame(1, preg_match('~/(\d{14}[a-z]{4}\.png)~', $savedBody, $matches));
+
+        $fileName = $matches[1];
+        $filePath = WWW_ROOT . 'uploads' . DS . $fileName;
+
+        try {
+            $this->assertFileExists($filePath);
+            $row = $this->Contents->getConnection()->execute(
+                'SELECT file_name FROM ib_content_images WHERE content_id = :content_id',
+                ['content_id' => $contentId],
+            )->fetch('assoc');
+            $this->assertSame($fileName, $row['file_name']);
+        } finally {
+            @unlink($filePath);
         }
     }
 

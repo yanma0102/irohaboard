@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace App\Service;
 
 use Cake\Core\Configure;
+use Cake\Log\Log;
 use Cake\Routing\Router;
 use Psr\Http\Message\UploadedFileInterface;
 use Throwable;
@@ -148,6 +149,59 @@ class ImageStorageService
             'size' => (int)filesize($dest),
             'mime' => $mime,
         ];
+    }
+
+    /**
+     * HTML 内の data URI 画像をアップロード済みファイルへ置き換える
+     *
+     * Summernote はクリップボードの内容によっては画像を data URI のまま
+     * 本文へ貼り付ける。data URI は配信時のサニタイズで除去されるため、
+     * 保存前に通常のアップロード画像へ変換して表示できるようにする。
+     *
+     * @param string|null $html 本文 HTML
+     * @return string|null 画像 URL を置き換えた HTML
+     */
+    public function replaceEmbeddedDataUriImages(?string $html): ?string
+    {
+        if ($html === null || $html === '' || stripos($html, 'data:image/') === false) {
+            return $html;
+        }
+
+        $pattern = '~(<img\b[^>]*?\bsrc\s*=\s*)(["\'])'
+            . '(data:image/([a-zA-Z0-9.+-]+)(?:;[^,]*?)?;base64,([^"\']+))\2~i';
+
+        $result = preg_replace_callback(
+            $pattern,
+            function (array $matches): string {
+                $mimeSubtype = strtolower($matches[4]);
+                $extensions = [
+                    'jpeg' => 'jpg',
+                    'jpg' => 'jpg',
+                    'png' => 'png',
+                    'gif' => 'gif',
+                    'webp' => 'webp',
+                    'avif' => 'avif',
+                ];
+
+                if (!isset($extensions[$mimeSubtype])) {
+                    return $matches[0];
+                }
+
+                try {
+                    $stored = $this->storeFromBase64($matches[3], 'pasted.' . $extensions[$mimeSubtype]);
+
+                    return $matches[1] . $matches[2] . $this->url($stored['file_name']) . $matches[2];
+                } catch (Throwable $e) {
+                    // 画像として不正・サイズ超過など。本文全体の保存は継続する。
+                    Log::warning('Failed to store embedded image: ' . $e->getMessage());
+
+                    return $matches[0];
+                }
+            },
+            $html,
+        );
+
+        return $result ?? $html;
     }
 
     /**

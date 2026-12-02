@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace App\Model\Table;
 
 use App\Service\ContentImageService;
+use App\Service\ImageStorageService;
 use ArrayObject;
 use Cake\Core\Configure;
 use Cake\Datasource\EntityInterface;
@@ -70,6 +71,13 @@ class ContentsTable extends AppTable
      */
     public function beforeSave(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
     {
+        // クリップボード貼付けなどで本文に残った data URI 画像を保存前に
+        // 通常のアップロード画像へ変換する。
+        $body = $entity->get('body');
+        if (is_string($body)) {
+            $entity->set('body', ImageStorageService::create()->replaceEmbeddedDataUriImages($body));
+        }
+
         if (!$entity->isDirty('practice_timelimit_max')) {
             return;
         }

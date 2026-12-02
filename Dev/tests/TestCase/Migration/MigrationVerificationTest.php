@@ -116,6 +116,11 @@ class MigrationVerificationTest extends TestCase
             'ALTER TABLE ib_contents MODIFY body mediumtext',
             $sql,
         );
+        // explain は予約語のため、引用符なしでは ALTER が構文エラーになる
+        $this->assertStringContainsString(
+            'ALTER TABLE ib_contents_questions MODIFY `explain` mediumtext',
+            $sql,
+        );
         $this->assertStringContainsString(
             'ALTER TABLE ib_contents ADD COLUMN allow_custom_test',
             $sql,

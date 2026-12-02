@@ -203,8 +203,12 @@ class UpdateController extends Controller
                 if (($errorInfo[0] ?? '') === '42S01') {
                     continue;
                 }
-                // インデックス重複追加エラー
-                if (($errorInfo[0] ?? '') === '42000') {
+                // インデックス重複追加エラー（1061: Duplicate key name）
+                // 42000 は構文エラーなども含むため、SQLSTATE だけで無視しない。
+                if (
+                    ($errorInfo[0] ?? '') === '42000'
+                    && (int)($errorInfo[1] ?? 0) === 1061
+                ) {
                     continue;
                 }
 

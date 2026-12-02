@@ -85,9 +85,24 @@ class ContentsQuestionsTable extends AppTable
             ->notEmptyString('question_type');
 
         $validator
+            ->scalar('title')
+            ->maxLength('title', 200)
+            ->allowEmptyString('title');
+
+        $validator
             ->scalar('category')
             ->maxLength('category', 100)
             ->allowEmptyString('category');
+
+        $validator
+            ->scalar('options')
+            ->maxLength('options', 2000)
+            ->allowEmptyString('options');
+
+        $validator
+            ->scalar('correct')
+            ->maxLength('correct', 200)
+            ->allowEmptyString('correct');
 
         $validator
             ->requirePresence('body', 'create')

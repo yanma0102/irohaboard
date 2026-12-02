@@ -13,6 +13,8 @@ namespace App\Controller\Admin;
 
 use App\Controller\AppController;
 use Cake\Core\Configure;
+use Cake\Database\Exception\DatabaseException;
+use Cake\Database\Exception\QueryException;
 use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 
@@ -179,20 +181,36 @@ class ContentsQuestionsController extends AppController
         }
 
         // 同一コンテンツの既存カテゴリを datalist の候補として渡す
+        // category 列は /update で追加されるため、未更新の環境では列が存在しない。
+        // その状態で固定クエリを発行すると問題追加画面が 500 になるので、
+        // 列の有無を確認し、取得に失敗した場合は候補なしで表示を継続する。
         $categories = [];
 
-        $categoryQuery = $contentsQuestionsTable->find()
-            ->select(['category'])
-            ->where([
-                $contentsQuestionsTable->aliasField('content_id') => $content_id,
-                $contentsQuestionsTable->aliasField('category') . ' IS NOT' => null,
-                $contentsQuestionsTable->aliasField('category') . ' !=' => '',
-            ])
-            ->distinct()
-            ->orderBy([$contentsQuestionsTable->aliasField('category') => 'ASC']);
+        if ($contentsQuestionsTable->getSchema()->hasColumn('category')) {
+            try {
+                $categoryQuery = $contentsQuestionsTable->find()
+                    ->select(['category'])
+                    ->where([
+                        $contentsQuestionsTable->aliasField('content_id') => $content_id,
+                        $contentsQuestionsTable->aliasField('category') . ' IS NOT' => null,
+                        $contentsQuestionsTable->aliasField('category') . ' !=' => '',
+                    ])
+                    ->distinct()
+                    ->orderBy([$contentsQuestionsTable->aliasField('category') => 'ASC']);
 
-        foreach ($categoryQuery->all() as $row) {
-            $categories[] = (string)$row->get('category');
+                foreach ($categoryQuery->all() as $row) {
+                    $categories[] = (string)$row->get('category');
+                }
+            } catch (DatabaseException | QueryException $e) {
+                // スキーマキャッシュが実DBより新しい場合など。
+                // カテゴリ候補は補助情報なので、画面自体は表示できるようにする。
+                $this->log('Failed to load question categories: ' . $e->getMessage(), 'warning');
+            }
+        } else {
+            $this->log(
+                'ib_contents_questions.category が存在しません。/update を実行してスキーマを更新してください。',
+                'warning',
+            );
         }
 
         $this->set(compact('content', 'question', 'categories'));

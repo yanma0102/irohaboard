@@ -113,7 +113,8 @@ ALTER TABLE ib_users ADD COLUMN is_active tinyint(1) NOT NULL DEFAULT '1' AFTER 
 ALTER TABLE ib_contents MODIFY body mediumtext;
 ALTER TABLE ib_contents MODIFY comment mediumtext;
 ALTER TABLE ib_contents_questions MODIFY body mediumtext NOT NULL;
-ALTER TABLE ib_contents_questions MODIFY explain mediumtext;
+-- explain は MariaDB / MySQL の予約語のため、識別子として引用する
+ALTER TABLE ib_contents_questions MODIFY `explain` mediumtext;
 ALTER TABLE ib_contents_questions MODIFY comment mediumtext;
 ALTER TABLE ib_courses MODIFY introduction mediumtext;
 ALTER TABLE ib_courses MODIFY comment mediumtext;

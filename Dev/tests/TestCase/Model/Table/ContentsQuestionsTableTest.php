@@ -90,6 +90,34 @@ class ContentsQuestionsTableTest extends TestCase
         $this->assertNotEmpty($id);
     }
 
+    public function testValidationMaxLengthDoesNotReachDatabase(): void
+    {
+        // varchar(200) を超えるタイトルはバリデーションで弾き、DB エラー（500）にしない
+        $entity = $this->ContentsQuestions->newEntity([
+            'content_id' => 1,
+            'question_type' => 'text',
+            'title' => str_repeat('あ', 201),
+            'body' => '設問',
+            'correct' => 'A',
+            'score' => 10,
+        ]);
+        $this->assertFalse($this->ContentsQuestions->save($entity));
+        $this->assertArrayHasKey('title', $entity->getErrors());
+
+        // varchar(2000) を超える選択肢も同様
+        $entity = $this->ContentsQuestions->newEntity([
+            'content_id' => 1,
+            'question_type' => 'text',
+            'title' => 'タイトル',
+            'body' => '設問',
+            'options' => str_repeat('x', 2001),
+            'correct' => 'A',
+            'score' => 10,
+        ]);
+        $this->assertFalse($this->ContentsQuestions->save($entity));
+        $this->assertArrayHasKey('options', $entity->getErrors());
+    }
+
     public function testFindOrderedSortsBySortNo(): void
     {
         $this->saveQuestion(1, ['title' => 'B', 'sort_no' => 5]);
